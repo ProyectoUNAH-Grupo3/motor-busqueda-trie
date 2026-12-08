@@ -2,7 +2,7 @@
 
 Motor de búsqueda predictiva y corrector ortográfico en español, construido sobre un **Trie propio** y comparado con una variante comprimida (**Radix Tree**), `ArrayList` y `TreeMap`.
 
-Proyecto final de **ISC-211 Estructuras de Datos**, Universidad Nacional Autónoma de Honduras (UNAH) · Grupo 3 · Instructor: Ing. José Enrique Ávila · Diciembre de 2026.
+Proyecto final de **ISC-211 Estructuras de Datos**, Universidad Nacional Autónoma de Honduras (UNAH) · Grupo 3 · Catedratico: Ing. José Enrique Ávila · Diciembre de 2026.
 
 | Integrantes |
 |---|
