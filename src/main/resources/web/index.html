@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrieSearch | ISC-211 Grupo 3</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/bootstrap.min.css">
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+
+<header class="encabezado text-white py-3">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fs-4 fw-bold">Trie<span class="text-info">Search</span></span>
+    <small class="opacity-75">ISC-211 Estructuras de Datos · UNAH · Grupo 3</small>
+  </div>
+</header>
+
+<main class="container py-4">
+
+  <div class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Buscador predictivo y corrector ortográfico</h1>
+    <p class="text-secondary mb-0">
+      Escribe y el trie (en Java) propone cómo termina la palabra y, si no existe, la corrige.
+      Cada tecla hace una consulta real al servidor local.
+    </p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="card p-3 h-100"><small class="text-secondary">Palabras en el trie</small><strong class="fs-3" id="cantidad">-</strong></div></div>
+    <div class="col-sm-4"><div class="card p-3 h-100"><small class="text-secondary">Nodos del trie</small><strong class="fs-3" id="nodos">-</strong></div></div>
+    <div class="col-sm-4"><div class="card p-3 h-100"><small class="text-secondary">Diccionario</small><strong class="fs-6" id="fuente">-</strong></div></div>
+  </div>
+
+  <div id="mensaje" role="status" class="alert d-none"></div>
+
+  <nav class="nav nav-pills gap-2 mb-4" aria-label="Módulos">
+    <button type="button" class="nav-link active" data-panel="buscador">Buscador</button>
+    <button type="button" class="nav-link" data-panel="diccionario">Diccionario</button>
+    <button type="button" class="nav-link" data-panel="recorrido">Recorrido del trie</button>
+    <button type="button" class="nav-link" data-panel="rendimiento">Rendimiento</button>
+  </nav>
+
+  <!-- ===== Buscador ===== -->
+  <section id="buscador" class="card p-4">
+    <h2 class="h4">Encuentra la palabra</h2>
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-sm">
+        <label for="consulta" class="form-label">Palabra o prefijo</label>
+        <input id="consulta" class="form-control form-control-lg" type="text" autocomplete="off" autofocus
+               placeholder="Prueba: compu, bibloteca, niñ, pingino">
+      </div>
+      <div class="col-sm-auto">
+        <label for="k" class="form-label">Resultados</label>
+        <select id="k" class="form-select form-select-lg">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+    </div>
+    <div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+      <small class="text-secondary">Ejemplos:</small>
+      <button type="button" class="btn btn-sm btn-outline-secondary ejemplo" data-q="compu">compu</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary ejemplo" data-q="bibloteca">bibloteca</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary ejemplo" data-q="niñ">niñ</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary ejemplo" data-q="pingino">pingino</button>
+    </div>
+    <p id="estadoConsulta" class="fw-semibold mb-3" aria-live="polite"></p>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h3 class="h6 text-uppercase text-secondary">Sugerencias (autocompletado)</h3>
+        <div id="sugerencias" class="list-group" aria-live="polite"></div>
+      </div>
+      <div class="col-md-6">
+        <h3 class="h6 text-uppercase text-secondary">¿Quiso decir? (corrección, distancia ≤ 2)</h3>
+        <div id="correcciones" class="list-group" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Diccionario ===== -->
+  <section id="diccionario" class="card p-4 d-none">
+    <h2 class="h4">Administrar el diccionario</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <label for="filtro" class="form-label">Filtrar por prefijo (se muestran las 100 más frecuentes)</label>
+        <input id="filtro" class="form-control mb-2" type="text" autocomplete="off" placeholder="Prefijo, por ejemplo: est">
+        <div class="tabla-scroll border rounded">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light"><tr><th>Palabra</th><th class="text-end">Frecuencia</th></tr></thead>
+            <tbody id="tabla"></tbody>
+          </table>
+        </div>
+        <small class="text-secondary">Toca una fila para llevarla al formulario.</small>
+      </div>
+      <div class="col-lg-5">
+        <form id="gestion" class="mb-4">
+          <h3 class="h6 text-uppercase text-secondary">Insertar o cambiar frecuencia</h3>
+          <div class="mb-2">
+            <label for="palabra" class="form-label">Palabra</label>
+            <input id="palabra" class="form-control" type="text" autocomplete="off" required>
+          </div>
+          <div class="mb-3">
+            <label for="frecuencia" class="form-label">Frecuencia</label>
+            <input id="frecuencia" class="form-control" type="number" min="1" value="1" required>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Guardar</button>
+            <button class="btn btn-outline-danger" type="button" id="eliminar">Eliminar palabra</button>
+          </div>
+        </form>
+        <h3 class="h6 text-uppercase text-secondary">Cargar otro diccionario</h3>
+        <p class="small text-secondary">
+          Archivo de texto UTF-8 con una línea por palabra: <code>palabra frecuencia</code>
+          (se aceptan espacio, tabulador, coma o punto y coma). Las líneas no válidas se ignoran.
+        </p>
+        <input id="archivo" class="form-control mb-2" type="file" accept=".txt,.csv,text/plain">
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary" type="button" id="importar">Importar</button>
+          <button class="btn btn-outline-secondary" type="button" id="restaurar">Restaurar el incluido</button>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">Los cambios viven en memoria: al cerrar el servidor se pierden.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Recorrido ===== -->
+  <section id="recorrido" class="card p-4 d-none">
+    <h2 class="h4">Recorrido del trie</h2>
+    <p class="text-secondary">Camino real que sigue el texto desde la raíz, letra por letra, en la estructura de Java.</p>
+    <label for="prefijo" class="form-label">Palabra o prefijo</label>
+    <input id="prefijo" class="form-control mb-3" type="text" autocomplete="off" placeholder="Por ejemplo: casa">
+    <div id="camino" class="camino mb-2"></div>
+    <p id="estadoCamino" class="fw-semibold mb-1"></p>
+    <p id="siguientes" class="text-secondary mb-0"></p>
+  </section>
+
+  <!-- ===== Rendimiento ===== -->
+  <section id="rendimiento" class="card p-4 d-none">
+    <h2 class="h4">Laboratorio de rendimiento</h2>
+    <p class="text-secondary">
+      Compara el trie y el árbol radix con un <code>ArrayList</code> y un <code>TreeMap</code>:
+      construcción, autocompletado (top 5), corrección y memoria, con 1 000, 10 000 y 100 000 palabras.
+      Tarda cerca de un minuto; no uses el buscador mientras mide, para no alterar los tiempos.
+    </p>
+    <div class="mb-3 d-flex align-items-center gap-3">
+      <button type="button" class="btn btn-primary" id="medir">Medir ahora</button>
+      <span id="estadoMedicion" class="text-secondary" aria-live="polite"></span>
+    </div>
+    <pre id="medicion" class="medicion border rounded p-3 mb-0">Aún no se ha medido.</pre>
+  </section>
+
+  <footer class="text-secondary small mt-4">
+    Java 21 · Bootstrap 5.3.6 local (no necesita Internet) · Datos en memoria.
+  </footer>
+</main>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

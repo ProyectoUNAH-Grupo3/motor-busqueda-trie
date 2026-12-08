@@ -1,0 +1,16 @@
+Diccionario del proyecto (src/main/resources/diccionario_es.txt)
+
+Origen: lista de frecuencias de palabras FrequencyWords, de Herman Kiefus (hermitdave),
+archivo content/2018/es/es_full.txt, calculada a partir de los subtitulos de OpenSubtitles.
+https://github.com/hermitdave/FrequencyWords
+
+Licencia del contenido: Creative Commons Atribucion-CompartirIgual 4.0 (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Cambios hechos por el grupo (herramientas/generar_diccionario.py): se dejaron solo palabras
+escritas con el alfabeto del proyecto, se quitaron letras sueltas que no son palabras, se
+descarto la variante sin tilde cuando la variante con tilde es 10 veces mas frecuente, y se
+conservaron las 100 000 palabras mas frecuentes.
+
+Como las listas vienen de subtitulos, algunas entradas son nombres propios o errores de
+escritura frecuentes; no es un diccionario revisado por la RAE.
