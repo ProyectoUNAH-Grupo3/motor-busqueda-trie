@@ -30,7 +30,6 @@ def main(origen, destino):
         plana = palabra.translate(SIN_TILDE)
         if plana != palabra and frec > mejor_con_tilde.get(plana, 0):
             mejor_con_tilde[plana] = frec
-
     resultado = []
     for palabra, frec in frecuencias.items():
         if palabra.translate(SIN_TILDE) == palabra and mejor_con_tilde.get(palabra, 0) >= 10 * frec:
@@ -41,7 +40,5 @@ def main(origen, destino):
         for palabra, frec in resultado[:LIMITE]:
             f.write(f"{palabra} {frec}\n")
     print(len(resultado[:LIMITE]), "palabras escritas")
-
-
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])
