@@ -8,31 +8,15 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.TreeMap;
 
-/**
- * Medicion de rendimiento. Compara el trie y el radix tree del proyecto con
- * dos alternativas de la biblioteca estandar de Java:
- * - ArrayList: se recorre toda la lista, se filtran las palabras con el prefijo y se ordenan por frecuencia.
- * - TreeMap: subMap del prefijo y se ordenan por frecuencia las palabras que caen en el rango.
- *
- * Mide: tiempo de construccion, tiempo de la consulta de autocompletado, tiempo de
- * la correccion (distancia de edicion 2 o menos) y memoria del trie contra el radix.
- * Imprime tablas en formato Markdown.
- *
- * Uso: java -cp target/classes com.unahed.proyecto.Benchmark
- */
 public final class Benchmark {
-
     private static final int[] TAMANOS = {1_000, 10_000, 100_000};
     private static final int[] LARGOS_PREFIJO = {2, 3, 4};
     private static final int CONSULTAS = 200;
     private static final int CORRECCIONES = 40;
-    private static final int REPETICIONES = 5;   // cada medicion se repite y se toma el promedio
+    private static final int REPETICIONES = 5;   
     private static final int K = 5;
     private static final long SEMILLA = 2026;
-
-    private static long consumido = 0;   // evita que el compilador elimine el codigo medido
-
-    /** Palabra con su frecuencia, para las alternativas de la biblioteca estandar. */
+    private static long consumido = 0; 
     private record Entrada(String palabra, int frecuencia) {
     }
 
@@ -42,8 +26,6 @@ public final class Benchmark {
     public static void main(String[] args) throws IOException {
         ejecutar(Diccionario.cargarRecurso(), System.out);
     }
-
-    /** Tamanos que se miden: los de la lista que caben en el diccionario y, si no es uno de ellos, el diccionario completo. */
     static int[] tamanosPara(int palabras) {
         int[] tamanos = new int[TAMANOS.length + 1];
         int cantidad = 0;
@@ -57,8 +39,6 @@ public final class Benchmark {
         }
         return java.util.Arrays.copyOf(tamanos, cantidad);
     }
-
-    /** Mide con el diccionario dado e imprime las tablas en formato Markdown en la salida indicada. */
     public static void ejecutar(Diccionario completo, java.io.PrintStream salida) {
         if (completo.tamano() == 0) {
             throw new IllegalArgumentException("El diccionario esta vacio.");
@@ -77,14 +57,10 @@ public final class Benchmark {
         consultas.append("| Palabras | Largo del prefijo | Trie (us) | Radix (us) | ArrayList (us) | TreeMap (us) |\n|---:|---:|---:|---:|---:|---:|\n");
         correccion.append("| Palabras | Trie (ms) | Recorrer ArrayList (ms) |\n|---:|---:|---:|\n");
         memoria.append("| Palabras | Nodos del trie | Nodos del radix | Memoria del trie (MB) | Memoria del radix (MB) |\n|---:|---:|---:|---:|---:|\n");
-
         for (int tamano : tamanosPara(completo.tamano())) {
             int n = tamano;
-            // Las palabras se insertan en orden aleatorio (si no, la lista ya vendria ordenada por frecuencia)
             Entrada[] datos = mezclar(completo, n);
-
             construccion.append(construir(datos, n));
-
             Trie trie = new Trie();
             RadixTree radix = new RadixTree();
             List<Entrada> lista = new ArrayList<>();
@@ -112,9 +88,6 @@ public final class Benchmark {
             salida.println();   // nunca ocurre; solo usa la variable
         }
     }
-
-    // ---------- datos ----------
-
     private static Entrada[] mezclar(Diccionario d, int n) {
         Entrada[] datos = new Entrada[n];
         for (int i = 0; i < n; i++) {
@@ -167,9 +140,6 @@ public final class Benchmark {
         return String.format(Locale.ROOT, "| %,d | %.1f | %.1f | %.1f | %.1f |%n", n,
                 ms[0] / REPETICIONES, ms[1] / REPETICIONES, ms[2] / REPETICIONES, ms[3] / REPETICIONES);
     }
-
-    // ---------- autocompletado ----------
-
     private static String consultarPrefijos(int n, int largo, Entrada[] datos, Trie trie, RadixTree radix,
             List<Entrada> lista, TreeMap<String, Integer> mapa) {
         Random azar = new Random(SEMILLA + largo);
@@ -178,8 +148,6 @@ public final class Benchmark {
             String palabra = datos[azar.nextInt(n)].palabra();
             prefijos[i] = palabra.substring(0, Math.min(largo, palabra.length()));
         }
-
-        // Comprobacion: las cuatro alternativas deben dar las mismas frecuencias
         for (String prefijo : prefijos) {
             int[] esperado = frecuencias(trie, trie.sugerir(prefijo, K));
             comprobar(esperado, frecuencias(trie, radix.sugerir(prefijo, K)), "radix", prefijo);
@@ -218,8 +186,6 @@ public final class Benchmark {
         return String.format(Locale.ROOT, "| %,d | %d | %.1f | %.1f | %.1f | %.1f |%n", n, largo,
                 us[0] / REPETICIONES, us[1] / REPETICIONES, us[2] / REPETICIONES, us[3] / REPETICIONES);
     }
-
-    /** ArrayList: recorre todo, se queda con las palabras del prefijo y las ordena por frecuencia (mayor primero). */
     private static List<Entrada> sugerirLista(List<Entrada> lista, String prefijo) {
         List<Entrada> coincidencias = new ArrayList<>();
         for (Entrada e : lista) {
@@ -229,8 +195,6 @@ public final class Benchmark {
         }
         return primeras(coincidencias);
     }
-
-    /** TreeMap: subMap con el rango del prefijo y luego se ordena por frecuencia. */
     private static List<Entrada> sugerirMapa(TreeMap<String, Integer> mapa, String prefijo) {
         List<Entrada> coincidencias = new ArrayList<>();
         for (var entrada : mapa.subMap(prefijo, true, prefijo + Character.MAX_VALUE, true).entrySet()) {
@@ -265,9 +229,6 @@ public final class Benchmark {
             throw new IllegalStateException("Resultados distintos en " + quien + " para el prefijo '" + prefijo + "'");
         }
     }
-
-    // ---------- correccion ----------
-
     private static String corregir(int n, Entrada[] datos, Trie trie, List<Entrada> lista) {
         Random azar = new Random(SEMILLA + 99);
         String[] consultas = new String[CORRECCIONES];
@@ -312,8 +273,6 @@ public final class Benchmark {
         }
         return String.format(Locale.ROOT, "| %,d | %.3f | %.3f |%n", n, ms[0] / REPETICIONES, ms[1] / REPETICIONES);
     }
-
-    /** Cambia, borra o agrega entre 1 y 2 letras de la palabra. */
     private static String conErrores(String palabra, Random azar) {
         StringBuilder sb = new StringBuilder(palabra);
         int errores = 1 + azar.nextInt(2);
@@ -332,8 +291,6 @@ public final class Benchmark {
         }
         return sb.toString();
     }
-
-    /** Distancia de edicion completa entre dos palabras (tabla de programacion dinamica), comparada con el limite. */
     static boolean distanciaMenorOIgual(String a, String b, int limite) {
         if (Math.abs(a.length() - b.length()) > limite) {
             return false;   // diferencia de largo ya mayor que el limite
@@ -355,9 +312,6 @@ public final class Benchmark {
         }
         return anterior[b.length()] <= limite;
     }
-
-    // ---------- memoria ----------
-
     private static String memoria(int n, Entrada[] datos, Trie trie, RadixTree radix) {
         double mbTrie = bytesUsados(() -> {
             Trie t = new Trie();
@@ -376,8 +330,6 @@ public final class Benchmark {
         return String.format(Locale.ROOT, "| %,d | %,d | %,d | %.1f | %.1f |%n", n, trie.totalNodos(),
                 radix.totalNodos(), mbTrie, mbRadix);
     }
-
-    /** Heap usado por el objeto que construye la tarea (aproximado). */
     private static long bytesUsados(java.util.function.Supplier<Object> construir) {
         long mejor = Long.MAX_VALUE;
         for (int i = 0; i < 3; i++) {
@@ -391,7 +343,6 @@ public final class Benchmark {
         }
         return mejor;
     }
-
     private static long usado() {
         Runtime rt = Runtime.getRuntime();
         return rt.totalMemory() - rt.freeMemory();
