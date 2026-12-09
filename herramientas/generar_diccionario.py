@@ -1,13 +1,7 @@
 """Genera src/main/resources/diccionario_es.txt a partir de la lista de frecuencias
 de FrequencyWords (hermitdave, subtitulos de OpenSubtitles 2018, licencia CC BY-SA 4.0):
-https://github.com/hermitdave/FrequencyWords  (archivo content/2018/es/es_full.txt)
+https://github.com/hermitdave/FrequencyWords  (archivo content/2018/es/es_full.txt)"""
 
-Uso: python3 generar_diccionario.py es_full.txt salida.txt
-Pasos: (1) deja solo palabras escritas con el alfabeto del proyecto, (2) quita las
-letras sueltas que no son palabras, (3) descarta la variante sin tilde cuando existe
-una con tilde 10 veces mas frecuente (en los subtitulos muchas veces se omiten las
-tildes), (4) ordena por frecuencia y se queda con las 100 000 primeras.
-"""
 import sys
 import unicodedata
 
