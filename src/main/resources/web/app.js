@@ -1,19 +1,11 @@
 'use strict';
 
-/*
- * Interfaz del buscador. Toda la logica esta en el servidor (Java): esta pagina
- * solo pide resultados a /api y los muestra. Se usa textContent en vez de innerHTML
- * para que ninguna palabra pueda inyectar HTML.
- */
 
 const $ = (id) => document.getElementById(id);
-
-// ---------- comunicacion con el servidor ----------
 
 async function api(ruta, parametros = {}, metodo = 'GET', cuerpo = undefined) {
   const opciones = { method: metodo, body: cuerpo };
   if (metodo === 'POST') {
-    // El servidor exige esta cabecera en las peticiones que modifican datos
     opciones.headers = { 'X-TrieSearch': '1' };
   }
   const respuesta = await fetch('/api/' + ruta + '?' + new URLSearchParams(parametros), opciones);
@@ -30,7 +22,6 @@ function avisar(texto, esError = false) {
   mensaje.textContent = texto;
 }
 
-/** Envuelve una accion para que cualquier error se muestre en el aviso en vez de perderse. */
 function conAviso(accion) {
   return async (...argumentos) => {
     try {
@@ -45,8 +36,6 @@ function formato(numero) {
   return Number(numero).toLocaleString('es-HN');
 }
 
-// ---------- estadisticas ----------
-
 async function actualizarEstadisticas() {
   const datos = await api('estadisticas');
   $('cantidad').textContent = formato(datos.palabras);
@@ -54,9 +43,8 @@ async function actualizarEstadisticas() {
   $('fuente').textContent = datos.fuente;
 }
 
-// ---------- buscador ----------
 
-let ultimaBusqueda = 0;   // sirve para ignorar respuestas viejas que llegan tarde
+let ultimaBusqueda = 0;   
 
 function mostrarLista(id, elementos, esCorreccion) {
   const lista = $(id);
@@ -206,11 +194,7 @@ async function actualizarRecorrido() {
     : '';
 }
 
-// ---------- rendimiento ----------
-
-let vigilante = null;   // temporizador que pregunta cada 2 segundos como va la medicion
-
-/** Pregunta el estado de la medicion y lo muestra; mientras siga midiendo, vuelve a preguntar. */
+let vigilante = null;  
 async function consultarMedicion() {
   const datos = await api('benchmark');
   const estado = $('estadoMedicion');
@@ -232,8 +216,6 @@ async function consultarMedicion() {
   estado.textContent = datos.estado === 'lista' ? 'Listo.' : 'No se pudo medir.';
   $('medicion').textContent = datos.resultado;
 }
-
-// ---------- eventos ----------
 
 function mostrarPanel(nombre) {
   $('mensaje').className = 'alert d-none';   // el aviso de un panel no tiene sentido en otro

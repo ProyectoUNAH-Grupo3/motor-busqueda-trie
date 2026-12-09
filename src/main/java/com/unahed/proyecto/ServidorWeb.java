@@ -21,15 +21,8 @@ import java.util.Set;
 /**
  * Interfaz web del proyecto. Es un servidor local (solo atiende a este equipo) que
  * entrega la pagina de la carpeta resources/web y una pequena API en JSON.
- * Toda la logica (trie, autocompletado, corrector, benchmark) sigue en Java:
- * la pagina solo pide resultados y los muestra.
- *
  * Para correrlo: java -cp target/classes com.unahed.proyecto.ServidorWeb [puerto]
  * y abrir http://localhost:8080
- *
- * Defensas: solo escucha en 127.0.0.1, rechaza peticiones cuyo encabezado Host no sea
- * el de este equipo (evita ataques de DNS rebinding) y exige un encabezado propio en
- * las peticiones que modifican datos (una pagina de otro sitio no puede enviarlo).
  */
 public class ServidorWeb {
 

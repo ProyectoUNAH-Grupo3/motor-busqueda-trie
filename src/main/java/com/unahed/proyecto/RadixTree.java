@@ -1,26 +1,13 @@
 package com.unahed.proyecto;
 
 import java.util.Objects;
-
-/**
- * Arbol radix (trie comprimido): las cadenas de nodos con un solo hijo se
- * unen en una sola arista que guarda varias letras. Guarda las mismas palabras
- * que el trie con menos nodos, y se usa para comparar el consumo de memoria.
- *
- * Operaciones: insertar, buscar, frecuencia, sugerir y conteos. No implementa
- * eliminar (no hace falta para la comparacion).
- */
 public class RadixTree {
 
     private final NodoRadix raiz = new NodoRadix("");
     private int palabras = 0;
-
-    /** Inserta con frecuencia 1; si la palabra ya estaba, no cambia nada. */
     public void insertar(String palabra) {
         insertarInterno(palabra, 1, false);
     }
-
-    /** Inserta la palabra con esa frecuencia (reemplaza la anterior si ya estaba). */
     public void insertar(String palabra, int frecuencia) {
         if (frecuencia < 1) {
             throw new IllegalArgumentException("La frecuencia debe ser 1 o mayor.");
@@ -32,7 +19,6 @@ public class RadixTree {
         if (palabra.isEmpty() || !Alfabeto.esValida(palabra)) {
             throw new IllegalArgumentException("La palabra debe tener solo letras del alfabeto: " + palabra);
         }
-        // Nodos por los que pasa la palabra, de la raiz hacia abajo (cada paso cubre al menos una letra)
         NodoRadix[] camino = new NodoRadix[palabra.length() + 1];
         int cantidad = 0;
         NodoRadix actual = raiz;
@@ -59,7 +45,6 @@ public class RadixTree {
             camino[cantidad++] = actual;
             pos += comun;
         }
-        // La palabra termina exactamente en el nodo "actual"
         boolean cambio = false;
         if (!actual.esFin) {
             actual.esFin = true;
@@ -74,8 +59,6 @@ public class RadixTree {
             recalcularMaxFrecuencia(camino, cantidad);
         }
     }
-
-    /** De la palabra hacia la raiz, deja en cada nodo la mayor frecuencia de su subarbol. */
     private void recalcularMaxFrecuencia(NodoRadix[] camino, int cantidad) {
         for (int i = cantidad - 1; i >= 0; i--) {
             NodoRadix nodo = camino[i];
@@ -88,8 +71,6 @@ public class RadixTree {
             nodo.maxFrecuencia = max;
         }
     }
-
-    /** Parte la arista de "nodo" en dos: las primeras "cuantas" letras se quedan en el nodo y el resto baja a un hijo. */
     private void dividir(NodoRadix nodo, int cuantas) {
         NodoRadix resto = new NodoRadix(nodo.etiqueta.substring(cuantas));
         resto.esFin = nodo.esFin;
@@ -120,8 +101,6 @@ public class RadixTree {
         }
         return null;
     }
-
-    /** Agrega el hijo manteniendo los hijos ordenados por la posicion de su primera letra en el alfabeto. */
     private void agregarHijo(NodoRadix padre, NodoRadix nuevo) {
         int cantidad = padre.hijos.length;
         NodoRadix[] ampliado = new NodoRadix[cantidad + 1];
@@ -218,7 +197,6 @@ public class RadixTree {
     }
 
     private void recorrer(NodoRadix nodo, StringBuilder camino, TopK mejores) {
-        // Poda: igual que en el trie, una rama cuya mejor palabra no entra en la lista se salta completa
         if (!mejores.admite(nodo.maxFrecuencia)) {
             return;
         }

@@ -1,15 +1,8 @@
 package com.unahed.proyecto;
-/**
- * Trie (arbol de prefijos). Base: Acxel Fabricio Canales Caceres, 20241000716.
- * Ampliado con el alfabeto espanol, la frecuencia de uso, las sugerencias
- * (autocompletado) y el corrector por distancia de edicion.
- */
 
 public class Trie implements TDATrie {
     private NodoTrie raiz = new NodoTrie();
     private int palabras = 0;
-
-    // Insertar
     public void insertar(String palabra) {
         insertarInterno(palabra, 1, false);
     }
@@ -22,11 +15,9 @@ public class Trie implements TDATrie {
     }
 
     private void insertarInterno(String palabra, int frecuencia, boolean reemplazar) {
-        // Se valida antes de tocar el arbol, para no dejar una rama a medias
         if (palabra.isEmpty() || !Alfabeto.esValida(palabra)) {
             throw new IllegalArgumentException("La palabra debe tener solo letras del alfabeto: " + palabra);
         }
-        // camino[i] es el nodo al que se llega despues de leer i letras (camino[0] es la raiz)
         NodoTrie[] camino = new NodoTrie[palabra.length() + 1];
         NodoTrie actual = raiz;
         camino[0] = actual;
@@ -49,14 +40,11 @@ public class Trie implements TDATrie {
             cambio = true;
         }
         if (cambio) {
-            // De la palabra hacia la raiz, para que cada nodo conozca la mayor frecuencia de su subarbol
             for (int i = camino.length - 1; i >= 0; i--) {
                 recalcularMaxFrecuencia(camino[i]);
             }
         }
     }
-
-    /** Pone en el nodo la mayor frecuencia entre su palabra (si la tiene) y la de sus hijos. */
     private void recalcularMaxFrecuencia(NodoTrie nodo) {
         int max = nodo.esFin ? nodo.frecuencia : 0;
         for (int i = 0; i < Alfabeto.TAMANO; i++) {
@@ -82,12 +70,9 @@ public class Trie implements TDATrie {
         return palabras;
     }
 
-    /** Cantidad de nodos del arbol, contando la raiz (sirve para comparar memoria). */
     public int totalNodos() {
         return contarNodos(raiz);
     }
-
-    /** Mayor frecuencia de todo el trie (0 si esta vacio). Es package-private: la usan las pruebas. */
     int maxFrecuencia() {
         return raiz.maxFrecuencia;
     }
@@ -201,8 +186,6 @@ public class Trie implements TDATrie {
             }
         }
     }
-
-    // e) Autocompletado: las k palabras mas frecuentes con ese prefijo
     public String[] sugerir(String prefijo, int k) {
         if (k < 1) {
             throw new IllegalArgumentException("k debe ser 1 o mayor.");
@@ -211,15 +194,12 @@ public class Trie implements TDATrie {
         if (nodo == null || palabras == 0) {
             return new String[0];
         }
-        // Nunca puede haber mas resultados que palabras guardadas
         TopK mejores = new TopK(Math.min(k, palabras));
         recorrerSugerencias(nodo, new StringBuilder(prefijo), mejores);
         return mejores.palabras();
     }
 
     private void recorrerSugerencias(NodoTrie nodo, StringBuilder actual, TopK mejores) {
-        // Poda: si la mejor palabra de esta rama no entraria en la lista, ninguna de la rama entra.
-        // Las ramas se visitan en orden del alfabeto, asi que en un empate ya gano la que se vio antes.
         if (!mejores.admite(nodo.maxFrecuencia)) {
             return;
         }
@@ -234,8 +214,7 @@ public class Trie implements TDATrie {
             }
         }
     }
-
-    // f) Corrector: palabras a distancia de edicion <= maxDistancia
+    
     public String[] corregir(String palabra, int maxDistancia, int k) {
         if (maxDistancia < 0 || k < 1) {
             throw new IllegalArgumentException("maxDistancia debe ser 0 o mayor y k debe ser 1 o mayor.");
@@ -245,8 +224,6 @@ public class Trie implements TDATrie {
             return new String[0];
         }
         TopK mejores = new TopK(Math.min(k, palabras));
-
-        // Fila 0 de la tabla de distancias: transformar "" en cada prefijo de la palabra cuesta j
         int[] fila = new int[n + 1];
         for (int j = 0; j <= n; j++) {
             fila[j] = j;
@@ -259,13 +236,6 @@ public class Trie implements TDATrie {
         }
         return mejores.palabras();
     }
-
-    /**
-     * Baja por el trie calculando, letra a letra, una fila de la tabla de distancia
-     * de edicion (Levenshtein) entre la palabra buscada y el camino recorrido.
-     * Si todos los valores de la fila superan maxDistancia, ninguna palabra de esa
-     * rama puede quedar lo bastante cerca y se poda.
-     */
     private void buscarCercanas(NodoTrie nodo, char letra, String palabra, int[] filaAnterior,
             int maxDistancia, StringBuilder actual, TopK mejores) {
         int n = palabra.length();
@@ -284,7 +254,6 @@ public class Trie implements TDATrie {
         actual.append(letra);
         int distancia = fila[n];
         if (nodo.esFin && distancia <= maxDistancia) {
-            // Menor distancia primero; a igual distancia, mayor frecuencia (2^32 separa las distancias)
             long puntaje = (long) (maxDistancia - distancia) * (1L << 32) + nodo.frecuencia;
             if (mejores.admite(puntaje)) {
                 mejores.ofrecer(actual.toString(), puntaje);

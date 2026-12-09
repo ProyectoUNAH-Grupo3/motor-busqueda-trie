@@ -19,11 +19,6 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-/**
- * Ventana sencilla: las sugerencias se actualizan con cada tecla.
- * Si lo que se escribe tiene palabras que empiecen igual, muestra el
- * autocompletado; si no, muestra las palabras mas parecidas (corrector).
- */
 @SuppressWarnings({"serial", "this-escape"})
 public class VentanaAutocompletado extends JFrame {
 
@@ -50,8 +45,6 @@ public class VentanaAutocompletado extends JFrame {
         panel.add(new JScrollPane(lista), BorderLayout.CENTER);
         panel.add(estado, BorderLayout.SOUTH);
         setContentPane(panel);
-
-        // Cada cambio en el texto vuelve a consultar al motor
         campo.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -68,7 +61,6 @@ public class VentanaAutocompletado extends JFrame {
                 actualizar();
             }
         });
-        // Enter acepta la sugerencia seleccionada (o la primera)
         campo.addActionListener(e -> aceptar(Math.max(lista.getSelectedIndex(), 0)));
         lista.addMouseListener(new MouseAdapter() {
             @Override
@@ -86,7 +78,6 @@ public class VentanaAutocompletado extends JFrame {
         actualizar();
     }
 
-    /** La ultima palabra del texto: lo que el usuario esta escribiendo ahora. */
     static String ultimaPalabra(String texto) {
         int espacio = texto.lastIndexOf(' ');
         return texto.substring(espacio + 1);
@@ -110,7 +101,6 @@ public class VentanaAutocompletado extends JFrame {
         }
     }
 
-    /** Reemplaza la palabra que se esta escribiendo por la sugerencia elegida. */
     private void aceptar(int indice) {
         if (indice < 0 || indice >= modelo.size()) {
             return;
@@ -120,7 +110,6 @@ public class VentanaAutocompletado extends JFrame {
         campo.setText(anterior + modelo.get(indice) + " ");
     }
 
-    /** Abre la ventana (en el hilo de Swing) con un texto inicial opcional. */
     public static void abrir(MotorBusqueda motor, String textoInicial) {
         SwingUtilities.invokeLater(() -> {
             VentanaAutocompletado ventana = new VentanaAutocompletado(motor);
@@ -129,8 +118,6 @@ public class VentanaAutocompletado extends JFrame {
             ventana.campo.requestFocusInWindow();
         });
     }
-
-    /** Uso: java -cp target/classes com.unahed.proyecto.VentanaAutocompletado [texto inicial] */
     public static void main(String[] args) throws IOException {
         MotorBusqueda motor = new MotorBusqueda();
         Diccionario.cargarRecurso().cargarEn(motor.trie());
